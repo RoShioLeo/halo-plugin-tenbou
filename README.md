@@ -6,6 +6,8 @@
 
 使用 Java 21 和 Node.js 24，运行 `./gradlew build`，Windows 使用 `gradlew.bat build`。在 Halo 2.26 及以上版本的插件管理中安装 `build/libs/` 下的 JAR 并启用，添加指向 `/tools/tenbou/` 的菜单项。插件只提供工具页，不会改动站点菜单。
 
+柠光主题的工具菜单使用[透明底单色图标](docs/menu-icon.svg)。网页和标签页使用[彩色图标](web/tenbou.svg)。
+
 运行 `node build.mjs` 可生成离线版 `Tenbou.html`。网页版和本地文件的浏览器存档互相独立。
 
 ## 使用
