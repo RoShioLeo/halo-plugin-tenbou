@@ -1,0 +1,10 @@
+.gradle/
+build/
+out/
+node_modules/
+__pycache__/
+*.pyc
+.env*
+.idea/
+.vscode/
+Tenbou.html

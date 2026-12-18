@@ -1,0 +1,19 @@
+apiVersion: plugin.halo.run/v1alpha1
+kind: Plugin
+metadata:
+  name: lemonslice-tenbou
+spec:
+  enabled: true
+  requires: ">=2.26.0"
+  author:
+    name: RoShioLeo
+    website: https://www.lemonslice.cloud
+  logo: logo.svg
+  homepage: https://www.lemonslice.cloud/tools/tenbou/
+  repo: https://github.com/RoShioLeo/halo-plugin-tenbou
+  issues: https://github.com/RoShioLeo/halo-plugin-tenbou/issues
+  displayName: 点棒 · Tenbou
+  description: 三人、四人日麻手牌算分与对局记分，支持照片校对和特殊结算。
+  license:
+    - name: MIT
+      url: https://opensource.org/license/mit

@@ -1,0 +1,41 @@
+plugins {
+    id 'java'
+    id 'run.halo.plugin.devtools' version '0.9.0'
+}
+group = 'cloud.lemonslice.tenbou'
+repositories { mavenCentral() }
+dependencies {
+    implementation platform('run.halo.tools.platform:plugin:2.25.0')
+    compileOnly 'run.halo.app:api'
+    testImplementation 'run.halo.app:api'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 21 }
+test { useJUnitPlatform() }
+tasks.register('testWeb', Exec) {
+    commandLine 'node', '--test', 'match.test.mjs', 'tests/scoring.test.mjs', 'tests/sanma.test.mjs'
+}
+check.dependsOn testWeb
+processResources {
+    inputs.property('toolVersion', project.version.toString())
+    from('web/tenbou.svg') { rename { 'logo.svg' } }
+    from('web') {
+        into 'web'
+        filteringCharset = 'UTF-8'
+        filesMatching('index.html') {
+            filter { line -> line.replace('<head>', '<head><base href="/tools/tenbou/">')
+                .replace('本地原型', 'v' + project.version) }
+        }
+    }
+}
+jar {
+    archiveClassifier = 'build' + buildNumber
+    manifest.attributes('Implementation-Build': buildNumber)
+    from('LICENSE') { into 'META-INF' }
+    from('NOTICE.md') { into 'META-INF' }
+    from('web/vendor') { include '*.txt'; into 'META-INF/licenses' }
+}
+tasks.named('generatePluginComponentsIdx') { notCompatibleWithConfigurationCache('Plugin component indexing uses Task.project.') }
+halo { version = '2.27.2' }
