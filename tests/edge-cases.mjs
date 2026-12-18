@@ -68,7 +68,17 @@ await browser(async ({run,click,resize,fill,open})=>{
   await click('openness:0','resetRoles','role:一发','inc:2','role:立直');
   await expect('[qState.chosen.size,qState.bonus[2]]',[0,0]);
   console.log('PASS yaku, open reductions and dora restrictions');
-  await click('tab:2','newTable','size:3','format:east','saveNames:1');
+  await click('tab:2','newTable','size:3');
+  for(const width of [320,390,768,1200]){
+    await resize(width);
+    await expect(`(()=>{
+      const [east,south,west,north]=[0,1,2,3].map(i=>$('#player'+i).getBoundingClientRect());
+      return east.left===west.left && east.width===west.width && west.width===south.width &&
+        west.top>east.top && !north.width && south.right<=modal.getBoundingClientRect().right
+    })()`,true)
+  }
+  await resize(390);
+  await click('format:east','saveNames:1');
   await expect('table.scores',[35000,35000,35000]);
   await click('claim:1','example','kita:up','win:tsumo');
   await expect("document.querySelectorAll('[data-act=\"mode:chi\"],[data-act=\"add:m5\"]').length",0);

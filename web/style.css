@@ -123,7 +123,7 @@ input[type=checkbox]{accent-color:var(--green);width:17px;height:17px}
 .match-title small{color:var(--green);margin-left:10px}
 .match-config{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:16px}
 .match-config .seg{margin-top:6px;min-height:44px}
-.match-config>label,.match-config+.fields>label:nth-child(3):has(+label[hidden]){grid-column:1/-1}
+.match-config>label{grid-column:1/-1}
 .match-config .seg button,.special .seg button{flex:1;padding:0 4px;min-height:36px}
 .ranking{list-style:none;padding:0 0 24px;margin:0}
 .ranking li{display:grid;grid-template-columns:28px minmax(0,1fr) auto 88px;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}
