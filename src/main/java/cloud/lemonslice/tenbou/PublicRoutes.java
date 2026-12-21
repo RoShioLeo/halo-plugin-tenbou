@@ -24,12 +24,14 @@ public final class PublicRoutes {
         "svg", "image/svg+xml", "txt", "text/plain");
 
     @Bean
-    public RouterFunction<ServerResponse> tenbouWeb() {
+    public RouterFunction<ServerResponse> tenbouWeb(VisionRoutes vision) {
+        return vision.routes().and(assets());
+    }
+
+    RouterFunction<ServerResponse> assets() {
         return RouterFunctions.route()
             .GET(ROOT, request -> file("index.html"))
             .GET(ROOT + "/", request -> file("index.html"))
-            .GET(ROOT + "/api/status", request -> ServerResponse.ok()
-                .contentType(MediaType.APPLICATION_JSON).bodyValue(Map.of("ready", false)))
             .GET(ROOT + "/{*path}", request -> file(request.pathVariable("path").replaceFirst("^/", "")))
             .build();
     }

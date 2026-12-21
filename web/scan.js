@@ -45,6 +45,7 @@ async function recognize(){
 }
 function camera(){
   photo=null;detected=null;editing=-1;
+  checkReader();
   popup('拍照识别',`<div class="uploads">
     <label>${icon('camera')}直接拍照<input id="camera" type="file" accept="image/*" capture="environment"></label>
     <label>${icon('photo')}从相册选<input id="album" type="file" accept="image/*"></label></div>

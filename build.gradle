@@ -30,6 +30,13 @@ processResources {
         }
     }
 }
+tasks.register('processUiResources', Sync) {
+    from project(':ui').layout.buildDirectory.dir('dist')
+    into layout.buildDirectory.dir('resources/main/ui')
+    dependsOn ':ui:assemble'
+    shouldRunAfter tasks.named('processResources')
+}
+tasks.named('classes') { dependsOn tasks.named('processUiResources') }
 jar {
     archiveClassifier = 'build' + buildNumber
     manifest.attributes('Implementation-Build': buildNumber)

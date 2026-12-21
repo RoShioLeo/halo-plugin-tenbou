@@ -13,6 +13,8 @@ spec:
   repo: https://github.com/RoShioLeo/halo-plugin-tenbou
   issues: https://github.com/RoShioLeo/halo-plugin-tenbou/issues
   displayName: 点棒 · Tenbou
+  settingName: lemonslice-tenbou-settings
+  configMapName: lemonslice-tenbou-config
   description: 三人、四人日麻手牌算分与对局记分，支持照片校对和特殊结算。
   license:
     - name: MIT

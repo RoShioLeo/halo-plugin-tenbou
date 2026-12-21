@@ -1,0 +1,61 @@
+import {browser} from './browser.mjs';
+import {createServer} from 'node:http';
+import {once} from 'node:events';
+import {readFileSync} from 'node:fs';
+import {setTimeout as wait} from 'node:timers/promises';
+import assert from 'node:assert/strict';
+
+const html=readFileSync(new URL('../Tenbou.html',import.meta.url));
+let ready=false,request,fail=false;
+const server=createServer(async(req,res)=>{
+  const json=(body,status=200)=>{
+    res.writeHead(status,{'Content-Type':'application/json'});
+    res.end(JSON.stringify(body));
+  };
+  if(req.url==='/tools/tenbou/'){
+    res.writeHead(200,{'Content-Type':'text/html;charset=utf-8'});res.end(html);
+  }else if(req.url==='/tools/tenbou/api/status')json({ready,csrf:true,loginRequired:!ready});
+  else if(req.url==='/tools/tenbou/api/csrf')json({token:'mock-token',headerName:'X-XSRF-TOKEN'});
+  else if(req.url==='/tools/tenbou/api/recognize'){
+    const chunks=[];
+    for await(const chunk of req)chunks.push(chunk);
+    request={headers:req.headers,body:Buffer.concat(chunks)};
+    if(fail)return json({error:'本小时识别次数已用完'},429);
+    json({hand:['m1','m2','m3','p4','p5','p6','s7','s8','s9','z1','z1'],
+      melds:[{type:'pon',tiles:['z5','z5','z5']}],win:10,uncertain:[2]});
+  }else json({},404);
+});
+server.listen(0,'127.0.0.1');
+await once(server,'listening');
+try{
+  await browser(async({run,cmd,click,resize})=>{
+    const until=async expr=>{
+      for(let n=0;n<120;n++){await wait(40);if(await run(expr))return}
+      throw Error('Timed out: '+expr)
+    };
+    await resize(390,844);
+    await cmd('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/tools/tenbou/`});
+    await until("location.protocol==='http:' && !!document.querySelector('.players') && loginRequired");
+    await click('claim:1','camera','scanDemo');
+    await until("!!document.querySelector('[data-act=detect]')");
+    assert.ok(!await run("document.querySelector('[data-act=aiScan]')!==null"));
+    assert.equal(request,undefined);
+    await click('close');await wait(80);
+    ready=true;fail=true;
+    await click('camera','scanDemo');
+    await until("!!document.querySelector('[data-act=aiScan]')");
+    await click('aiScan');
+    await until("document.querySelector('#scanStatus').textContent.includes('次数已用完')");
+    assert.equal(request.headers['x-xsrf-token'],'mock-token');
+    assert.equal(request.headers['x-players'],'4');
+    assert.equal(request.headers['content-type'],'image/jpeg');
+    assert.equal(request.headers.authorization,undefined);
+    assert.equal(request.body.readUInt16BE(0),0xffd8);
+    fail=false;
+    await click('aiScan');await until("!!document.querySelector('[data-act=useScan]')");
+    assert.ok(await run("document.querySelector('[data-act=useScan]').disabled"));
+    await click('correct:-1/2','keepTile','useScan');
+    assert.deepEqual(await run('[count(),hand.sets[0].type,hand.a.at(-1)]'),[14,'pon','z1']);
+    console.log('PASS login gating, JPEG, CSRF, retry, tile review and meld import');
+  });
+}finally{server.close()}

@@ -1,0 +1,45 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: lemonslice-tenbou-settings
+spec:
+  forms:
+    - group: vision
+      label: AI 服务
+      formSchema:
+        - $formkit: switch
+          name: enabled
+          label: 启用手牌识别
+          value: false
+        - $formkit: text
+          name: baseUrl
+          label: API 基础地址
+          placeholder: https://example.com/v1
+          help: 使用兼容 OpenAI Chat Completions 的视觉服务。
+          validation: url
+        - $formkit: text
+          name: model
+          label: 视觉模型
+          help: 填写支持图片输入的模型名称。
+        - $formkit: password
+          name: apiKey
+          label: API 密钥
+          help: 点棒独立使用，仅由服务器调用。
+        - $formkit: switch
+          name: jsonMode
+          label: 使用 JSON 输出模式
+          value: true
+          help: 服务不支持 response_format 时关闭。
+        - $formkit: switch
+          name: allowAuthenticated
+          label: 允许已登录用户识别
+          value: false
+          help: 默认仅超级管理员可使用 AI 识别。本地识别对所有人开放。
+        - $formkit: number
+          name: hourlyLimit
+          label: 每位用户每小时识别上限
+          value: 10
+          min: 1
+          max: 100
+          validation: required|min:1|max:100
+        - $cmp: TenbouVisionTest

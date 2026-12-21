@@ -1,6 +1,6 @@
 'use strict';
 const meldLabels={chi:'吃',pon:'碰',kan:'明杠',closed:'暗杠'};
-let review,aiReady=false,activeJob,scanSerial=0;
+let review,aiReady=false,activeJob,scanSerial=0,haloCsrf=false,loginRequired=false;
 const mockResponse={melds:[],win:13,uncertain:[4]};
 function cancelScan(){
   scanSerial++;activeJob?.abort();activeJob=null;review=null;editing=-1
@@ -9,14 +9,29 @@ async function checkReader(){
   if(!/^https?:$/.test(location.protocol))return;
   try{
     const r=await fetch('api/status',{cache:'no-store'});
-    aiReady=r.ok&&(await r.json()).ready===true;
-    if(aiReady&&photo&&!review&&!activeJob&&modal.open)scanButtons()
-  }catch{}
+    const status=r.ok?await r.json():{};
+    aiReady=status.ready===true;haloCsrf=status.csrf===true;loginRequired=status.loginRequired===true;
+  }catch{aiReady=false;loginRequired=false}
+  if(photo&&$('#scanStatus')&&!review&&!activeJob&&modal.open)scanButtons()
 }
 function scanButtons(){
   modal.querySelector('footer').innerHTML=btn('detect','本地识别',aiReady?'soft':'primary')+
-    btn('aiScan','AI 识别',aiReady?'primary':'soft',aiReady?'':'disabled title="尚未配置模型"');
-  $('#scanStatus').textContent=aiReady?'AI 识别只发送框选区域，本地识别不上传。':'AI 未配置，可本地识别或试用模拟样例。'
+    (aiReady?btn('aiScan','AI 识别','primary'):'');
+  $('#scanStatus').textContent=aiReady?'AI 只上传选区，本地识别不上传。':
+    loginRequired?'登录博客后可用 AI 识别。':'本地识别不上传图片。'
+}
+async function readFromModel(image,signal){
+  const headers={'Content-Type':'image/jpeg','X-Tenbou':'photo','X-Players':String(players())};
+  if(haloCsrf){
+    const res=await fetch('api/csrf',{cache:'no-store',signal});
+    if(!res.ok)throw Error('登录已过期，请重新登录');
+    const csrf=await res.json();
+    if(csrf.token)headers[csrf.headerName]=csrf.token
+  }
+  const response=await fetch('api/recognize',{method:'POST',headers,body:image,signal,redirect:'error'});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(data.error||([401,403].includes(response.status)?'请重新登录或检查识别权限':'识别失败，请重试'));
+  return data
 }
 function cropJpeg(){
   const c=document.createElement('canvas'),w=box.w*photo.width,h=box.h*photo.height;
@@ -41,9 +56,7 @@ async function startReader(kind){
     if(kind==='aiScan'){
       const image=await cropJpeg();
       if(serial!==scanSerial)return;
-      const response=await fetch('api/recognize',{method:'POST',headers:{'Content-Type':'image/jpeg','X-Tenbou':'photo'},body:image,signal:controller.signal});
-      data=await response.json();
-      if(!response.ok)throw Error(data.error||'识别失败，请重试');
+      data=await readFromModel(image,controller.signal);
     }else if(kind==='mock')data={...mockResponse,hand:parseTiles(sampleCode())};
     else data={hand:await recognize(),melds:[],win:null,uncertain:[]};
     if(serial!==scanSerial||!modal.open)return;
@@ -51,7 +64,7 @@ async function startReader(kind){
   }catch(error){
     if(serial!==scanSerial||!modal.open)return;
     scanButtons();
-    $('#scanStatus').textContent=(controller.signal.aborted?'识别超时':error.message||'识别失败')+'。可重新框选。'
+    $('#scanStatus').textContent=controller.signal.aborted?'识别超时，请重试':error.message||'识别失败'
   }finally{clearTimeout(timeout);if(serial===scanSerial)activeJob=null}
 }
 function setReview(data,kind){

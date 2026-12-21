@@ -5,7 +5,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PublicRoutesTest {
-    private final WebTestClient client = WebTestClient.bindToRouterFunction(new PublicRoutes().tenbouWeb()).build();
+    private final WebTestClient client = WebTestClient.bindToRouterFunction(new PublicRoutes().assets()).build();
 
     @Test void servesBothEntryPaths() {
         for (String url : new String[]{"/tools/tenbou", "/tools/tenbou/"}) {
