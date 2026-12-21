@@ -28,7 +28,7 @@ const server=createServer(async(req,res)=>{
 server.listen(0,'127.0.0.1');
 await once(server,'listening');
 try{
-  await browser(async({run,cmd,click,resize})=>{
+  await browser(async({run,cmd,click,resize,uploadHand})=>{
     const until=async expr=>{
       for(let n=0;n<120;n++){await wait(40);if(await run(expr))return}
       throw Error('Timed out: '+expr)
@@ -36,13 +36,13 @@ try{
     await resize(390,844);
     await cmd('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/tools/tenbou/`});
     await until("location.protocol==='http:' && !!document.querySelector('.players') && loginRequired");
-    await click('claim:1','camera','scanDemo');
+    await click('claim:1','camera');await uploadHand();
     await until("!!document.querySelector('[data-act=detect]')");
     assert.ok(!await run("document.querySelector('[data-act=aiScan]')!==null"));
     assert.equal(request,undefined);
     await click('close');await wait(80);
     ready=true;fail=true;
-    await click('camera','scanDemo');
+    await click('camera');await uploadHand();
     await until("!!document.querySelector('[data-act=aiScan]')");
     await click('aiScan');
     await until("document.querySelector('#scanStatus').textContent.includes('次数已用完')");

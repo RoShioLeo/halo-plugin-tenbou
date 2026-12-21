@@ -99,8 +99,6 @@ document.addEventListener('click',async e=>{
       case 'revert':revert();break;
       case 'claim':claim(+v);break;
       case 'camera':return camera();
-      case 'scanDemo':return await demoImage();
-      case 'mockDemo':return await demoImage(true);
       case 'allPhoto':box={x:0,y:0,w:1,h:1};return framePhoto();
       case 'aiScan':case 'detect':return await startReader(action);
       case 'again':case 'cancelScan':return framePhoto();

@@ -1,7 +1,6 @@
 'use strict';
 const meldLabels={chi:'吃',pon:'碰',kan:'明杠',closed:'暗杠'};
 let review,aiReady=false,activeJob,scanSerial=0,haloCsrf=false,loginRequired=false;
-const mockResponse={melds:[],win:13,uncertain:[4]};
 function cancelScan(){
   scanSerial++;activeJob?.abort();activeJob=null;review=null;editing=-1
 }
@@ -57,8 +56,7 @@ async function startReader(kind){
       const image=await cropJpeg();
       if(serial!==scanSerial)return;
       data=await readFromModel(image,controller.signal);
-    }else if(kind==='mock')data={...mockResponse,hand:parseTiles(sampleCode())};
-    else data={hand:await recognize(),melds:[],win:null,uncertain:[]};
+    }else data={hand:await recognize(),melds:[],win:null,uncertain:[]};
     if(serial!==scanSerial||!modal.open)return;
     setReview(data,kind)
   }catch(error){
@@ -110,7 +108,7 @@ function showScan(){
   let issue='';
   try{reviewedHand()}catch(e){issue=e.message}
   const winHint=n===14?(review.win!=null?'第 '+(review.win+1)+' 张为和牌':'默认最后一张和牌'):'可导入后继续补牌';
-  $('#scanStatus').textContent=({mock:'模拟结果 · 未调用模型',aiScan:'AI 识别',detect:'本地识别'})[kind]+' · '+n+' / 14';
+  $('#scanStatus').textContent=(kind==='aiScan'?'AI 识别':'本地识别')+' · '+n+' / 14';
   let edit='';
   if(editing!==-1){
     const {index,group,list}=reviewTarget();

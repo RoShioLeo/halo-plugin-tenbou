@@ -70,7 +70,18 @@ export async function browser(test){
     };
     const fill=(selector,value)=>run(`document.querySelector(${JSON.stringify(selector)}).value=${JSON.stringify(value)}`);
     await cmd('Runtime.enable');await resize(1200);await open();
-    await test({run,click,resize,fill,open,cmd});
+    const uploadHand=()=>run(`(async()=>{
+      const canvas=document.createElement('canvas'),codes=parseTiles(sampleCode());
+      canvas.width=codes.length*90;canvas.height=120;
+      const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+      await Promise.all(codes.map(async(t,i)=>{
+        const im=new Image();im.src=src(t);await im.decode();ctx.drawImage(im,90*i,0,90,120)
+      }));
+      const file=new File([await new Promise(resolve=>canvas.toBlob(resolve))],'hand.png',{type:'image/png'});
+      const drop=new DataTransfer();drop.items.add(file);
+      const album=document.querySelector('#album');album.files=drop.files;album.dispatchEvent(new Event('change'));
+    })()`);
+    await test({run,click,resize,fill,open,cmd,uploadHand});
     assert.deepEqual(errors,[])
   }finally{
     if(ws?.readyState===1){ws.send(JSON.stringify({id:999999,method:'Browser.close'}));ws.close()}

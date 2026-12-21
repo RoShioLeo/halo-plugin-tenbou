@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {setTimeout as wait} from 'node:timers/promises';
 import {browser} from './browser.mjs';
 
-await browser(async ({run,click,resize,fill,open})=>{
+await browser(async ({run,click,resize,fill,open,uploadHand})=>{
   const expect=async(expr,value)=>assert.deepEqual(await run(expr),value,expr);
   const waitFor=async selector=>{
     for(let i=0;i<100;i++){
@@ -55,12 +55,10 @@ await browser(async ({run,click,resize,fill,open})=>{
   await expect('[count(),extraTiles(),isOpen()]',[9,2,true]);await click('undo','undo','undo');
   await expect('count()',0);
   console.log('PASS chi, red five, kan, pon, cancellation, undo');
-  await click('camera','scanDemo');await waitFor('[data-act=detect]');await click('detect');await waitFor('[data-act=useScan]');
+  await click('camera');await expect("modal.innerText.includes('模拟')||modal.innerText.includes('样图')",false);
+  await uploadHand();await waitFor('[data-act=detect]');await click('detect');await waitFor('[data-act=useScan]');
   await click('useScan');await expect('hand.a.join()===parseTiles(example).join()',true);
-  await wait(80);await click('camera','mockDemo');await waitFor('[data-act=useScan]');
-  await expect("document.querySelector('[data-act=useScan]').disabled",true);
-  await click('correct:-1/4','keepTile','useScan');await expect('hand.a.join()===parseTiles(example).join()',true);
-  console.log('PASS generated tile image and simulated AI confirmation');
+  console.log('PASS album upload and local tile recognition');
   await click('tab:1','inputMode:1','inc:0');
   await expect("selectedScore(p).error",'只有宝牌不能和牌');
   await click('role:平和','win:tsumo');await expect('[selectedScore(p).fu,selectedScore(p).fanshu]',[20,3]);

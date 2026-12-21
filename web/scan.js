@@ -49,8 +49,8 @@ function camera(){
   popup('拍照识别',`<div class="uploads">
     <label>${icon('camera')}直接拍照<input id="camera" type="file" accept="image/*" capture="environment"></label>
     <label>${icon('photo')}从相册选<input id="album" type="file" accept="image/*"></label></div>
-    <p class="sub scan-intro">本地识别适合横排手牌，AI 可辅助识别副露。</p>
-    <div id="review"></div>`,btn('scanDemo','本地样图','text')+btn('mockDemo','模拟 AI 校对','soft'));
+    <p class="sub scan-intro">选图后框出自己的手牌。</p>
+    <div id="review"></div>`);
   for(const input of modal.querySelectorAll('input[type=file]'))input.onchange=async()=>{
     const file=input.files[0];if(!file)return;
     input.value='';
@@ -61,23 +61,9 @@ function camera(){
     }catch{say('图片无法读取，请重新选择')}
   }
 }
-async function demoImage(simulated=false){
-  cancelScan();const serial=scanSerial;
-  const a=parseTiles(sampleCode()),canvas=document.createElement('canvas');canvas.width=a.length*90;canvas.height=simulated?220:120;
-  const ctx=canvas.getContext('2d');ctx.fillStyle=simulated?'#224e44':'white';ctx.fillRect(0,0,canvas.width,canvas.height);
-  await Promise.all(a.map(async(t,i)=>{
-    const im=new Image();im.src=src(t);await im.decode();
-    if(simulated){
-      ctx.fillStyle='white';ctx.beginPath();ctx.roundRect(90*i+2,51,86,118,8);ctx.fill();
-      ctx.drawImage(im,90*i+7,59,76,102)
-    }else ctx.drawImage(im,90*i,0,90,120)
-  }));
-  if(serial!==scanSerial||!modal.open)return;
-  loadPhoto(canvas);
-  if(simulated)await startReader('mock')
-}
 function loadPhoto(pic){
   photo?.close?.();
+  if(!modal.querySelector('footer'))modal.appendChild(document.createElement('footer'));
   photo=pic;box={x:0,y:0,w:1,h:1};detected=null;editing=-1;
   $('#review').innerHTML=`<div class="crop"><canvas id="photo"></canvas><div id="frame"></div></div>
   <div class="row scanline"><span>拖动框选</span>${btn('allPhoto','整张','text')}<select id="pieces" aria-label="本地识别牌数">${Array.from({length:14},(_,i)=>'<option value="'+(14-i)+'">本地 '+(14-i)+' 张</option>').join('')}</select></div><p id="scanStatus" class="sub" role="status"></p><div id="candidates"></div>`;
