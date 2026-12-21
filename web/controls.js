@@ -11,7 +11,7 @@ function guide(){
 document.addEventListener('change',e=>{
   if(e.target.id==='dealerReady'){toggleSpecial('ready',idAt(0));render()}
 });
-modal.addEventListener('close',()=>{if(indicatorMode()){mode='hand';render()}if(photo){photo.close?.();photo=null}});
+modal.addEventListener('close',()=>{if(indicatorMode()){mode='hand';render()}if(photo){photo.close?.();photo=null;detail=null}});
 document.addEventListener('click',async e=>{
   const target=e.target.closest('[data-act]');if(!target)return;
   const [action,v,key]=target.dataset.act.split(':');
@@ -49,8 +49,8 @@ document.addEventListener('click',async e=>{
       case 'winner':backup();hand.a.push(...hand.a.splice(+v,1));closeModal();break;
       case 'doras':chiPicks=[];return doras();
       case 'indicator':return chooseIndicator(v);
-      case 'drop':backup();hand[v].splice(+key,1);doras();chooseIndicator(v);return;
-      case 'indicatorTile':{const active=mode;add(v);doras();chooseIndicator(active);return}
+      case 'drop':backup();hand[v].splice(+key,1);chooseIndicator(v);return;
+      case 'indicatorTile':add(v);chooseIndicator(mode);return;
       case 'win':setQuickWin(v==='tsumo');break;
       case 'riichi':case 'double':{
         const level=action==='double'?2:1;
@@ -104,7 +104,7 @@ document.addEventListener('click',async e=>{
       case 'again':case 'cancelScan':return framePhoto();
       case 'correct':case 'correctTile':case 'keepTile':case 'addTile':case 'dropTile':
       case 'chooseWin':case 'cancelWin':case 'addWin':
-      case 'asWin':case 'dropSet':case 'split':return reviewAction(action,v);
+      case 'asWin':case 'dropSet':case 'split':case 'verifySet':return reviewAction(action,v);
       case 'useScan':{
         const next=reviewedHand();
         backup();hand=next;mode='hand';

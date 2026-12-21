@@ -21,7 +21,7 @@ function feature(img,x,y,w,h){
   const len=Math.sqrt(out.reduce((a,x)=>a+x*x,0))||1;
   return {data:out.map(x=>x/len),total}
 }
-let refs,photo,box,detected,editing=-1;
+let refs,photo,box,detected,editing=-1,detail=null;
 async function references(){
   if(!refs)refs=await Promise.all(tiles.map(async t=>{
     const img=new Image();img.src=src(t);await img.decode();
@@ -31,9 +31,16 @@ async function references(){
 }
 async function recognize(){
   const templates=await references(),n=+$('#pieces').value;
-  const x=box.x*photo.width,y=box.y*photo.height,w=box.w*photo.width/n,h=box.h*photo.height;
+  let img=photo,x=box.x*photo.width,y=box.y*photo.height,w=box.w*photo.width/n,h=box.h*photo.height;
+  if(detail&&!detail.calls){
+    const selection=photoSelection(photo,box),row=detail.row;
+    const aspect=row.width/((row.bottom-row.top+row.bottomEnd-row.topEnd)/2);
+    if(aspect/n>.47&&aspect/n<1.14){
+      img=straightRow(selection,row,0);x=y=0;w=img.width/n;h=img.height
+    }
+  }
   return Array.from({length:n},(_,i)=>{
-    const f=feature(photo,x+i*w,y,w,h);
+    const f=feature(img,x+i*w,y,w,h);
     if(f.total<35)return 'z5';
     let best=-1,tile='z5';
     for(const [t,v] of templates){
@@ -49,7 +56,7 @@ function camera(){
   popup('拍照识别',`<div class="uploads">
     <label>${icon('camera')}直接拍照<input id="camera" type="file" accept="image/*" capture="environment"></label>
     <label>${icon('photo')}从相册选<input id="album" type="file" accept="image/*"></label></div>
-    <p class="sub scan-intro">选图后框出自己的手牌。</p>
+    <p class="sub scan-intro">可框选手牌和副露，记得留出和牌。</p>
     <div id="review"></div>`);
   for(const input of modal.querySelectorAll('input[type=file]'))input.onchange=async()=>{
     const file=input.files[0];if(!file)return;
@@ -66,7 +73,8 @@ function loadPhoto(pic){
   if(!modal.querySelector('footer'))modal.appendChild(document.createElement('footer'));
   photo=pic;box={x:0,y:0,w:1,h:1};detected=null;editing=-1;
   $('#review').innerHTML=`<div class="crop"><canvas id="photo"></canvas><div id="frame"></div></div>
-  <div class="row scanline"><span>拖动框选</span>${btn('allPhoto','整张','text')}<select id="pieces" aria-label="本地识别牌数">${Array.from({length:14},(_,i)=>'<option value="'+(14-i)+'">本地 '+(14-i)+' 张</option>').join('')}</select></div><p id="scanStatus" class="sub" role="status"></p><div id="candidates"></div>`;
+  <div class="row scanline"><label><input type="checkbox" id="enhance" checked>自动增强</label>${btn('allPhoto','整张','text')}<select id="pieces" aria-label="本地识别牌数">${Array.from({length:14},(_,i)=>'<option value="'+(14-i)+'">本地 '+(14-i)+' 张</option>').join('')}</select></div>
+  <div id="detailView" hidden></div><p id="scanStatus" class="sub" role="status"></p><div id="candidates"></div>`;
   const c=$('#photo'),scale=Math.min(1,1400/pic.width,750/pic.height);
   c.width=Math.round(pic.width*scale);c.height=Math.round(pic.height*scale);c.getContext('2d').drawImage(pic,0,0,c.width,c.height);
   const position=e=>{const r=c.getBoundingClientRect(),norm=x=>Math.min(1,Math.max(0,x));return [norm((e.clientX-r.left)/r.width),norm((e.clientY-r.top)/r.height)]};
@@ -75,14 +83,37 @@ function loadPhoto(pic){
   c.onpointermove=e=>{
     if(!start)return;const [x,y]=position(e),[l,t]=start;
     if(Math.abs(x-l)<.02||Math.abs(y-t)<.012)return;
-    box={x:Math.min(x,l),y:Math.min(y,t),w:Math.abs(x-l),h:Math.abs(y-t)};framePhoto()
+    box={x:Math.min(x,l),y:Math.min(y,t),w:Math.abs(x-l),h:Math.abs(y-t)};framePhoto(true)
   };
-  c.onpointerup=c.onpointercancel=()=>start=null;
-  $('#pieces').onchange=framePhoto;framePhoto()
+  c.onpointerup=c.onpointercancel=()=>{start=null;refreshDetail()};
+  $('#pieces').onchange=()=>framePhoto();$('#enhance').onchange=()=>framePhoto();framePhoto()
 }
-function framePhoto(){
+function refreshDetail(){
+  const area=$('#detailView');
+  detail=null;area.replaceChildren();area.hidden=true;area.classList.remove('zoom');
+  if(!$('#enhance').checked)return;
+  try{detail=photoDetails(photoSelection(photo,box))}catch{return}
+  if(!detail)return;
+  area.hidden=false;
+  const {rack,calls}=detail;
+  for(const canvas of [rack,calls].filter(Boolean)){
+    const button=document.createElement('button');
+    button.type='button';
+    button.setAttribute('aria-label',canvas===rack?'放大手牌':'放大侧边');
+    button.setAttribute('aria-pressed','false');
+    button.onclick=()=>{
+      const zoom=button.getAttribute('aria-pressed')!=='true';
+      area.classList.toggle('zoom',zoom);
+      for(const b of area.children)b.setAttribute('aria-pressed',String(zoom&&b===button))
+    };
+    button.append(canvas);area.append(button)
+  }
+}
+function framePhoto(dragging=false){
   modal.classList.remove('reviewing','correcting');
   const f=$('#frame');
   Object.assign(f.style,{left:100*box.x+'%',top:100*box.y+'%',width:100*box.w+'%',height:100*box.h+'%',backgroundSize:(100/+$('#pieces').value)+'% 100%'});
   cancelScan();detected=null;$('#candidates').innerHTML='';scanButtons()
+  detail=null;$('#detailView').hidden=true;
+  if(!dragging)refreshDetail()
 }

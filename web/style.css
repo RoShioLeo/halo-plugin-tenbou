@@ -83,6 +83,14 @@ input:not([type=checkbox]),select{display:block;width:100%;background:var(--pape
 .flags{flex-wrap:wrap}
 input[type=checkbox]{accent-color:var(--green);width:17px;height:17px}
 .flags .tile{width:32px}.flags.big .tile{width:42px}.flags{margin-block:8px;gap:6px}
+#indicatorRack{height:43px;flex-wrap:nowrap;justify-content:flex-end;min-width:0;gap:4px}
+#indicatorRack .tile,#indicatorRack:empty::after{width:32px;height:100%;min-width:0}
+#indicatorRack:empty::after{content:"";box-sizing:border-box;border:1px dashed var(--input-border);border-radius:5px}
+@media(max-width:420px){
+ .indicator-row .seg button{padding-inline:8px}
+ #indicatorRack{gap:3px}
+ #indicatorRack .tile,#indicatorRack:empty::after{width:clamp(22px,7.5vw,32px);height:auto;aspect-ratio:3/4}
+}
 #toast{position:fixed;inset:auto 12px 6vh;margin:auto;width:max-content;max-width:90%;padding:10px 18px;background:var(--ink);color:var(--paper);border-radius:10px;z-index:10;pointer-events:none}
 .numbers{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:20px 0 32px}
 .numbers button{background:var(--surface);border-radius:8px;min-height:52px;font-size:16px}.numbers button[aria-pressed=true]{background:var(--tint);color:var(--green);box-shadow:none}
@@ -270,8 +278,22 @@ label.transfer{cursor:pointer}
 #photo{display:block;max-width:100%;max-height:34dvh;touch-action:none;cursor:crosshair}
 #frame{position:absolute;outline:2px solid #f1b644;outline-offset:-2px;box-shadow:0 0 0 700px #0005;background-image:linear-gradient(90deg,#b68b2888 1px,transparent 1px);pointer-events:none}
 .scanline select{width:116px}.scan-rack{display:grid;grid-template-columns:repeat(14,1fr);gap:3px}
+.scanline label{display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer}
+#detailView:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0}
+#detailView canvas{display:block;min-width:0;max-width:100%;max-height:14dvh;object-fit:contain}
+#detailView button{min-width:0;max-width:100%;padding:0;cursor:zoom-in}
+#detailView button+button{max-width:32%}
+#detailView.zoom button[aria-pressed=false]{display:none}
+#detailView.zoom button[aria-pressed=true]{max-width:100%;display:block;overflow:auto;cursor:zoom-out}
+#detailView.zoom canvas{max-width:none;width:auto;height:clamp(70px,17dvh,156px);max-height:none}
+#detailView.zoom button+button canvas{max-width:100%;height:auto;max-height:28dvh}
+dialog.reviewing:has(#detailView:not([hidden])) #photo{max-height:19dvh}
+dialog.reviewing:has(#detailView.zoom) .crop{display:none}
+.group-row.pending{background:var(--surface);border-radius:8px;padding:4px 6px;flex-wrap:wrap}
+.group-row.pending .verify-set{color:var(--green);background:var(--tint);font-size:13px;font-weight:600;padding:0 9px;border-radius:8px;min-height:34px}
+.set-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
 .group-row,.scan-set{display:flex;align-items:center;gap:6px}
-.group-row{margin-top:12px}.scan-set .tile{width:30px}.group-row select{width:80px;margin-right:auto}
+.group-row{margin-top:12px;flex-wrap:wrap}.scan-set .tile{width:30px}.group-row select{width:80px;margin-right:auto}
 .scan-item,.add-tile{font-size:14px;color:var(--green);overflow:visible}
 .scan-item.picked,.scan-item.unsure{outline:2px solid #d8a231;outline-offset:0}
 .scan-item.winning{box-shadow:0 3px var(--green),inset 0 0 0 1px var(--green)}

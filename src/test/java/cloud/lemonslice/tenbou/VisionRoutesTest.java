@@ -82,6 +82,7 @@ class VisionRoutesTest {
             """;
         photo().expectStatus().isOk().expectBody()
             .jsonPath("$.hand[1]").isEqualTo("p0").jsonPath("$.melds[0].tiles[1]").isEqualTo("z7")
+            .jsonPath("$.melds[0].needsReview").isEqualTo(true)
             .jsonPath("$.uncertain.length()").isEqualTo(3).jsonPath("$.win").isEqualTo(1)
             .jsonPath("$.scores").doesNotExist().jsonPath("$.debug").doesNotExist();
         assertEquals("Bearer test-only",auth);
@@ -89,6 +90,24 @@ class VisionRoutesTest {
         assertTrue(body.contains("data:image/jpeg;base64,"));
         assertFalse(body.contains("test-only"));
         assertEquals("json_object",json.readTree(body).at("/response_format/type").asText());
+    }
+    @Test void comparesMeldsWithDetailRead() throws Exception {
+        output="""
+            {"hand":["1p"],"melds":[{"type":"chi","tiles":["3s","2s","4s"]},
+              {"type":"closed","tiles":["8s","8s","8s","8s"]},
+              {"type":"pon","tiles":["6z","6z","6z"]},{"type":"pon","tiles":["5m","0m","5m"]}],
+             "meldCheck":[{"type":"chi","tiles":["s2","s3","s4"],"clear":true},
+              {"type":"kan","tiles":["8s","8s","8s","8s"],"clear":true},
+              {"type":"pon","tiles":["6z","6z","6z"],"clear":false},
+              {"type":"pon","tiles":["5m","5m","5m"],"clear":true}]}
+            """;
+        photo().expectStatus().isOk().expectBody()
+            .jsonPath("$.melds[0].needsReview").doesNotExist()
+            .jsonPath("$.melds[1].needsReview").isEqualTo(true)
+            .jsonPath("$.melds[2].needsReview").isEqualTo(true)
+            .jsonPath("$.melds[3].needsReview").isEqualTo(true)
+            .jsonPath("$.meldCheck").doesNotExist();
+        assertEquals(1,calls.get());
     }
     @Test void limitsRequestsPerUser() throws Exception {
         config=settings(true,true,1);

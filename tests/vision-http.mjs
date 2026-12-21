@@ -22,7 +22,7 @@ const server=createServer(async(req,res)=>{
     request={headers:req.headers,body:Buffer.concat(chunks)};
     if(fail)return json({error:'本小时识别次数已用完'},429);
     json({hand:['m1','m2','m3','p4','p5','p6','s7','s8','s9','z1','z1'],
-      melds:[{type:'pon',tiles:['z5','z5','z5']}],win:10,uncertain:[2]});
+      melds:[{type:'pon',tiles:['z5','z5','z5'],needsReview:true}],win:10,uncertain:[2]});
   }else json({},404);
 });
 server.listen(0,'127.0.0.1');
@@ -51,10 +51,42 @@ try{
     assert.equal(request.headers['content-type'],'image/jpeg');
     assert.equal(request.headers.authorization,undefined);
     assert.equal(request.body.readUInt16BE(0),0xffd8);
+    const crop=await run(`(async()=>{
+      const c=photoCanvas(800,400),ctx=c.getContext('2d');
+      ctx.fillStyle='#295c34';ctx.fillRect(0,0,800,400);
+      ctx.fillStyle='red';ctx.fillRect(0,0,800,100);
+      ctx.transform(1,-.15,.1,1,60,290);
+      for(let i=0;i<10;i++){
+        ctx.fillStyle='#fafafa';ctx.fillRect(i*47,0,47,64);
+        ctx.fillStyle='#252526';ctx.fillRect(i*47+15,20,14,25);
+      }
+      ctx.fillStyle='white';ctx.fillRect(520,0,140,64);
+      loadPhoto(await createImageBitmap(c));
+      box={x:0,y:.4,w:1,h:.6};framePhoto();
+      const seq=Array.from(document.querySelectorAll('#detailView canvas'));
+      const bitmap=await createImageBitmap(await cropJpeg());
+      const sample=photoCanvas(180,100).getContext('2d');
+      sample.drawImage(bitmap,0,0,180,100);
+      const pixels=sample.getImageData(0,0,180,100).data;
+      const leaks=pixels.some((r,i)=>i%4===0&&r>175&&pixels[i+1]<80);
+      const row=detail?.row;
+      bitmap.close();
+      return [seq.length,row?.top>row?.topEnd+50,leaks]
+    })()`);
+    assert.deepEqual(crop,[2,true,false]);
+    await click('@#detailView button:nth-child(2)');
+    assert.ok(await run("$('#detailView').classList.contains('zoom')"));
+    await click('@#enhance');
+    assert.ok(await run("!detail && $('#detailView').hidden"));
+    await uploadHand();
+    await until("!!document.querySelector('#enhance:checked')");
     fail=false;
     await click('aiScan');await until("!!document.querySelector('[data-act=useScan]')");
     assert.ok(await run("document.querySelector('[data-act=useScan]').disabled"));
-    await click('correct:-1/2','keepTile','useScan');
+    await click('correct:-1/2','keepTile');
+    assert.ok(await run("document.querySelector('[data-act=useScan]').disabled"));
+    assert.ok(await run("!document.querySelector('.scan-waits')"));
+    await click('verifySet:0','useScan');
     assert.deepEqual(await run('[count(),hand.sets[0].type,hand.a.at(-1)]'),[14,'pon','z1']);
     await wait(80);await click('camera');await uploadHand();
     await until("!!document.querySelector('[data-act=aiScan]')");

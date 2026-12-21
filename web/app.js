@@ -241,11 +241,16 @@ function codes(){
     <p class="sub">m 万　p 筒　s 索　z 字　0 赤五<br>字牌按东南西北白发中，依次为 1–7。</p>`,btn('fill','填入示例','soft')+btn('useCode','使用牌码','primary'))
 }
 function doras(){
-  popup('宝牌指示牌',['dora',...(p.riichi?['ura']:[])].map(k=>`<div class="row"><strong>${k==='dora'?'宝牌':'里宝牌'}指示牌</strong><div class="flags">${hand[k].map((t,i)=>tile(t,'drop:'+k+':'+i)).join('')}${hand[k].length<5?btn('indicator:'+k,icon('plus'),'soft'):''}</div></div>`).join('')+'<div class="palette small" id="indicators"></div>',btn('close','完成','primary'));
+  const selector=p.riichi?segmented('indicator',[['dora','宝牌'],['ura','里宝牌']],'dora'):'<strong>宝牌指示牌</strong>';
+  popup('宝牌指示牌',`<div class="row indicator-row">${selector}<div class="flags" id="indicatorRack" aria-live="polite"></div></div>
+    <div class="palette small" id="indicators"><p class="sub"></p>${paletteView('indicatorTile')}</div>`,btn('close','完成','primary'));
   chooseIndicator('dora')
 }
 function chooseIndicator(k){
-  mode=k;$('#indicators').innerHTML='<p class="sub">选择'+(k==='ura'?'里':'')+'宝牌指示牌</p>'+paletteView('indicatorTile')
+  mode=k;
+  for(const b of modal.querySelectorAll('.indicator-row .seg button'))b.setAttribute('aria-pressed',b.dataset.act==='indicator:'+k);
+  $('#indicatorRack').innerHTML=hand[k].map((t,i)=>tile(t,'drop:'+k+':'+i,'','移除'+label(t))).join('');
+  $('#indicators .sub').textContent='选择'+(k==='ura'?'里':'')+'宝牌指示牌'
 }
 function pickWin(){
   popup('选择和牌','<div class="flags big">'+hand.a.map((t,i)=>tile(t,'winner:'+i,count()===14&&i===hand.a.length-1?'win':'')).join('')+'</div>')

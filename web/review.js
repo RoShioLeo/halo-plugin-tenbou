@@ -33,12 +33,9 @@ async function readFromModel(image,signal){
   return data
 }
 function cropJpeg(){
-  const c=document.createElement('canvas'),w=box.w*photo.width,h=box.h*photo.height;
-  const factor=Math.min(1,2048/Math.max(w,h));
-  c.width=Math.round(w*factor);c.height=Math.round(h*factor);
-  if(Math.min(c.width,c.height)<24)throw Error('选区太小，请重新框选');
-  const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);
-  ctx.drawImage(photo,box.x*photo.width,box.y*photo.height,w,h,0,0,c.width,c.height);
+  const source=photoSelection(photo,box);
+  if(Math.min(source.width,source.height)<24)throw Error('选区太小，请重新框选');
+  const c=detail?detailSheet(source,detail):source;
   return new Promise((resolve,reject)=>c.toBlob(b=>b&&b.size<=5242880?resolve(b):reject(Error('请缩小选区')),'image/jpeg',.94))
 }
 async function startReader(kind){
@@ -68,9 +65,12 @@ async function startReader(kind){
 function setReview(data,kind){
   if(!Array.isArray(data.hand)||data.hand.length>18||!data.hand.length||!Array.isArray(data.melds)||data.melds.length>4)throw Error('没有读到手牌');
   const safe=t=>tiles.includes(t)?t:null;
+  // When a distant row is tiny the two views share too little detail to trust a match.
+  const row=detail?.row;
+  const distant=row&&Math.min(row.bottom-row.top,row.bottomEnd-row.topEnd)<48;
   const groups=data.melds.map(m=>{
     if(!Object.hasOwn(meldLabels,m.type)||!Array.isArray(m.tiles)||![3,4].includes(m.tiles.length))throw Error('请检查副露');
-    return {type:m.type,list:m.tiles.map(safe)}
+    return {type:m.type,list:m.tiles.map(safe),pending:m.needsReview===true||!!distant}
   });
   review={kind,groups,uncertain:new Set(data.uncertain||[]),win:Number.isInteger(data.win)&&data.win>=0&&data.win<data.hand.length?data.win:null};
   detected=data.hand.map(safe);editing=-1;showScan()
@@ -81,6 +81,7 @@ function reviewedHand(){
   const bad=badTile(all);if(bad)throw Error(bad);
   if(detected.length+review.groups.length*3>14)throw Error('超过 14 张，请检查重复牌或副露');
   if(review.uncertain.size)throw Error('请核对标记的牌');
+  if(review.groups.some(g=>g.pending))throw Error('请确认标记的副露');
   const a=detected.slice();
   if(review.win!=null&&a.length+review.groups.length*3===14)a.push(...a.splice(review.win,1));
   const h={a,sets:review.groups.map(m=>meld(m.type,m.list)),dora:[],ura:[]};
@@ -102,9 +103,10 @@ function showScan(){
   modal.classList.toggle('correcting',editing!==-1);
   const {groups,kind}=review;
   const n=detected.length+groups.length*3;
-  const groupRows=groups.map((group,i)=>`<div class="group-row"><div class="scan-set">${scanTiles(group.list,i)}</div>
+  const groupRows=groups.map((group,i)=>`<div class="group-row${group.pending?' pending':''}"><div class="scan-set">${scanTiles(group.list,i)}</div>
     <select data-group="${i}" aria-label="副露类型">${Object.entries(meldLabels).filter(([k])=>['chi','pon'].includes(k)===(group.list.length===3)).map(([k,v])=>'<option value="'+k+'" '+(k===group.type?'selected':'')+'>'+v+'</option>').join('')}</select>
-    ${btn('split:'+i,'拆开','text')+icoBtn('dropSet:'+i,'trash','移除这组')}</div>`).join('');
+    <div class="set-actions">${group.pending?btn('verifySet:'+i,'确认','text verify-set'):''}
+    ${btn('split:'+i,'拆开','text')+icoBtn('dropSet:'+i,'trash','移除这组')}</div></div>`).join('');
   let issue='',checked;
   try{checked=reviewedHand()}catch(e){issue=e.message}
   const winHint=n===14?(review.win!=null?'第 '+(review.win+1)+' 张为和牌':'默认最后一张和牌'):'可导入后继续补牌';
@@ -123,7 +125,7 @@ function showScan(){
     edit='<div class="scan-waits">'+btn('chooseWin',icon('plus')+'补和牌','soft mint')+
       choices.map(t=>tile(t,'addWin:'+t,'','补入'+label(t))).join('')+'</div>'
   }
-  const add=n<14&&!needsWin?btn('addTile',icon('plus'),'tile add-tile','aria-label="补一张牌"'):'';
+  const add=n<14&&!needsWin&&!(n===13&&groups.some(g=>g.pending))?btn('addTile',icon('plus'),'tile add-tile','aria-label="补一张牌"'):'';
   $('#candidates').innerHTML='<div class="scan-rack">'+scanTiles(detected,-1)+add+'</div>'+groupRows+
     (edit||'<p class="'+(issue?'issue':'sub')+'">'+(issue?esc(issue):'点牌可修改，'+winHint+'。')+'</p>');
   modal.querySelector('footer').innerHTML=btn('again','重新识别','soft')+btn('useScan','导入手牌','primary',issue?'disabled':'');
@@ -139,6 +141,7 @@ function reviewAction(action,value){
     review.win=detected.length;detected.push(value);editing=-1
   }
   if(action==='correct')editing=editing===value?-1:value;
+  if(action==='verifySet'){review.groups[+value].pending=false;editing=-1}
   if(action==='addTile'){editing='-1/'+detected.length;detected.push(null)}
   if(action==='split'||action==='dropSet'){
     const [set]=review.groups.splice(+value,1);
