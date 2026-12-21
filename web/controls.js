@@ -103,6 +103,7 @@ document.addEventListener('click',async e=>{
       case 'aiScan':case 'detect':return await startReader(action);
       case 'again':case 'cancelScan':return framePhoto();
       case 'correct':case 'correctTile':case 'keepTile':case 'addTile':case 'dropTile':
+      case 'chooseWin':case 'cancelWin':case 'addWin':
       case 'asWin':case 'dropSet':case 'split':return reviewAction(action,v);
       case 'useScan':{
         const next=reviewedHand();

@@ -105,23 +105,39 @@ function showScan(){
   const groupRows=groups.map((group,i)=>`<div class="group-row"><div class="scan-set">${scanTiles(group.list,i)}</div>
     <select data-group="${i}" aria-label="副露类型">${Object.entries(meldLabels).filter(([k])=>['chi','pon'].includes(k)===(group.list.length===3)).map(([k,v])=>'<option value="'+k+'" '+(k===group.type?'selected':'')+'>'+v+'</option>').join('')}</select>
     ${btn('split:'+i,'拆开','text')+icoBtn('dropSet:'+i,'trash','移除这组')}</div>`).join('');
-  let issue='';
-  try{reviewedHand()}catch(e){issue=e.message}
+  let issue='',checked;
+  try{checked=reviewedHand()}catch(e){issue=e.message}
   const winHint=n===14?(review.win!=null?'第 '+(review.win+1)+' 张为和牌':'默认最后一张和牌'):'可导入后继续补牌';
   $('#scanStatus').textContent=(kind==='aiScan'?'AI 识别':'本地识别')+' · '+n+' / 14';
   let edit='';
-  if(editing!==-1){
+  if(editing==='win'){
+    edit='<div class="row"><span class="sub">选择和牌</span>'+btn('cancelWin','取消','text')+'</div><div class="palette small">'+paletteView('addWin')+'</div>'
+  }else if(editing!==-1){
     const {index,group,list}=reviewTarget();
     const actions=group===-1?btn('dropTile','删除','text')+(list[index]?btn('asWin','设为和牌','text'):''):'';
     edit='<div class="row"><span class="sub">点下方换牌</span><div class="actions">'+actions+btn('keepTile','确认','soft')+'</div></div><div class="palette small">'+paletteView('correctTile')+'</div>'
   }
-  const add=n<14?btn('addTile',icon('plus'),'tile add-tile','aria-label="补一张牌"'):'';
+  const needsWin=n===13&&checked&&review.win==null;
+  if(needsWin&&editing===-1){
+    const choices=waitingTiles(checked,p);
+    edit='<div class="scan-waits">'+btn('chooseWin',icon('plus')+'补和牌','soft mint')+
+      choices.map(t=>tile(t,'addWin:'+t,'','补入'+label(t))).join('')+'</div>'
+  }
+  const add=n<14&&!needsWin?btn('addTile',icon('plus'),'tile add-tile','aria-label="补一张牌"'):'';
   $('#candidates').innerHTML='<div class="scan-rack">'+scanTiles(detected,-1)+add+'</div>'+groupRows+
     (edit||'<p class="'+(issue?'issue':'sub')+'">'+(issue?esc(issue):'点牌可修改，'+winHint+'。')+'</p>');
   modal.querySelector('footer').innerHTML=btn('again','重新识别','soft')+btn('useScan','导入手牌','primary',issue?'disabled':'');
   if(editing!==-1)$('#candidates .palette').scrollIntoView({block:'nearest'})
 }
 function reviewAction(action,value){
+  if(action==='chooseWin')editing='win';
+  if(action==='cancelWin')editing=-1;
+  if(action==='addWin'){
+    if(detected.length+review.groups.length*3!==13)return;
+    const h=reviewedHand();
+    validateHand({...h,a:[...h.a,value]});
+    review.win=detected.length;detected.push(value);editing=-1
+  }
   if(action==='correct')editing=editing===value?-1:value;
   if(action==='addTile'){editing='-1/'+detected.length;detected.push(null)}
   if(action==='split'||action==='dropSet'){

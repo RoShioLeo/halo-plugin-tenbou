@@ -87,7 +87,7 @@ function score(hand,p){
   const direction=p.from==null?'+':' +=-'[(p.from-p.seat+4)%4];
   const r=MJ.hule(player,p.self?null:win+direction,param);
   if(!r)return {error:'还没和牌，检查牌型和最后一张牌'};
-  if(!r.defen)return {error:'无役，宝牌不能单独和牌'};
+  if(!r.defen)return {error:'无役，宝牌不能单独和牌',complete:true};
   if(three){
     const north=r.damanguan?0:hand.kita||0;
     const bonus=north*[...dora,...(p.riichi?ura:[])].filter(t=>t==='z3').length;
@@ -101,6 +101,14 @@ function score(hand,p){
 }
 const names={'ダブル立直':'两立直','一発':'一发','門前清自摸和':'门前清自摸和','ドラ':'宝牌','赤ドラ':'赤宝牌','裏ドラ':'里宝牌','嶺上開花':'岭上开花','槍槓':'抢杠','対々和':'对对和','七対子':'七对子','河底撈魚':'河底捞鱼','純正九蓮宝燈':'纯正九莲宝灯','九蓮宝燈':'九莲宝灯','一気通貫':'一气通贯','緑一色':'绿一色','四暗刻単騎':'四暗刻单骑','国士無双十三面':'国士无双十三面','国士無双':'国士无双','一盃口':'一杯口','二盃口':'二杯口','混全帯幺九':'混全带幺九','純全帯幺九':'纯全带幺九'};
 const yakuName=s=>names[s]||s.replace('場風','场风').replace('自風','自风').replace('東','东').replace('發','发').replace('翻牌','役牌').replace('槓','杠').replace('順','顺').replace('頭','头');
+// Show shape completions even if the user still needs to set a win condition.
+function waitingTiles(h,params){
+  if(h.a.length+3*h.sets.length!==13)return [];
+  return tiles.filter(t=>{
+    const result=score({...h,a:[...h.a,t]},params);
+    return !result.error||result.complete
+  })
+}
 function fuParts(r,p){
   if(r.fu===25)return [['七对子',25]];
   if(!r.fu)return [];

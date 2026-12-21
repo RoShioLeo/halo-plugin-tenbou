@@ -56,6 +56,16 @@ try{
     assert.ok(await run("document.querySelector('[data-act=useScan]').disabled"));
     await click('correct:-1/2','keepTile','useScan');
     assert.deepEqual(await run('[count(),hand.sets[0].type,hand.a.at(-1)]'),[14,'pon','z1']);
+    await wait(80);await click('camera');await uploadHand();
+    await until("!!document.querySelector('[data-act=aiScan]')");
+    const incomplete={hand:['s1','s2','s3','p8','p6','p7','m9','m9','s0','s7'],
+      melds:[{type:'pon',tiles:['z6','z6','z6']}],win:null,uncertain:[]};
+    await run(`setReview(${JSON.stringify(incomplete)},'aiScan')`);
+    assert.deepEqual(await run("[...document.querySelectorAll('.scan-waits .tile')].map(t=>t.dataset.act)"),['addWin:s6']);
+    await click('chooseWin','cancelWin');
+    assert.deepEqual(await run('[detected.length,review.win]'),[10,null]);
+    await click('addWin:s6','useScan');
+    assert.deepEqual(await run('[count(),hand.sets[0].type,hand.a.at(-1)]'),[14,'pon','s6']);
     console.log('PASS login gating, JPEG, CSRF, retry, tile review and meld import');
   });
 }finally{server.close()}
