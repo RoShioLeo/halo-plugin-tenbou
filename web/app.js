@@ -2,25 +2,32 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const num=n=>n.toLocaleString('en-US'),diff=n=>n>0?'+'+num(n):num(n);
+// Local Lucide 1.96.0 paths. See vendor/lucide-LICENSE.txt.
 const glyph={
- flow:'M3 12h18m-6-6 6 6-6 6',
- info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5M12 7.5v.25',
- camera:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
- code:'M3 5h18v14H3z M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8',
- undo:'M9 5 3 11l6 6M3 11h11q6 0 6 7',
- trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
- hand:'M3 6h12v15H3zM7 10h4M9 10v7M8 3h11v14',
- calc:'M5 3h14v18H5zM8 7h8M9 11h.1M15 11h.1M9 14h.1M15 14h.1M9 17h.1M15 17h.1',
- table:'M4 4h16v16H4zM4 12h16M12 4v16',
- down:'M6 9l6 6 6-6', next:'M9 6l6 6-6 6',close:'M6 6l12 12M6 18 18 6',
- plus:'M5 12h14M12 5v14',minus:'M5 12h14',check:'M4 12l5 5L20 6',
- book:'M5 5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1-2-2zM5 19a2 2 0 0 1 2-2h12M9 9h6m-3-3v6',
- photo:'M3 4h18v16H3zM3 16l6-6 5 5 3-3 4 4M15 8h.1',
- sample:'M3 9V5h4M21 9V5h-4M3 15v4h4M21 15v4h-4M7 12h10',
- edit:'M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3',
- tune:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0'
+  flow:'<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />',
+  info:'<circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" />',
+  camera:'<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /><circle cx="12" cy="13" r="3" />',
+  code:'<path d="M10 8h.01" /><path d="M12 12h.01" /><path d="M14 8h.01" /><path d="M16 12h.01" /><path d="M18 8h.01" /><path d="M6 8h.01" /><path d="M7 16h10" /><path d="M8 12h.01" /><rect width="20" height="16" x="2" y="4" rx="2" />',
+  undo:'<path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />',
+  trash:'<path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />',
+  hand:'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />',
+  calc:'<rect width="16" height="20" x="4" y="2" rx="2" /><line x1="8" x2="16" y1="6" y2="6" /><line x1="16" x2="16" y1="14" y2="18" /><path d="M16 10h.01" /><path d="M12 10h.01" /><path d="M8 10h.01" /><path d="M12 14h.01" /><path d="M8 14h.01" /><path d="M12 18h.01" /><path d="M8 18h.01" />',
+  table:'<path d="M12 3v18" /><path d="M3 12h18" /><rect x="3" y="3" width="18" height="18" rx="2" />',
+  down:'<path d="m6 9 6 6 6-6" />',
+  next:'<path d="m9 18 6-6-6-6" />',
+  close:'<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
+  plus:'<path d="M5 12h14" /><path d="M12 5v14" />',
+  minus:'<path d="M5 12h14" />',
+  check:'<path d="M20 6 9 17l-5-5" />',
+  book:'<path d="M12 7v6" /><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /><path d="M9 10h6" />',
+  photo:'<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />',
+  sample:'<path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" />',
+  edit:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" />',
+  tune:'<path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" />'
 };
-function icon(k){return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${glyph[k]}"/></svg>`}
+function icon(k){
+  return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${glyph[k]}</svg>`;
+}
 function btn(act,txt,cls='',extra=''){return `<button data-act="${act}" class="${cls}" ${extra}>${txt}</button>`}
 function icoBtn(act,k,txt,disabled=false){return btn(act,icon(k),'icon',`title="${txt}" aria-label="${txt}" ${disabled?'disabled':''}`)}
 const src=t=>globalThis.FACES?.[t]||'tiles/'+t+'.svg';
@@ -255,4 +262,3 @@ function chooseIndicator(k){
 function pickWin(){
   popup('选择和牌','<div class="flags big">'+hand.a.map((t,i)=>tile(t,'winner:'+i,count()===14&&i===hand.a.length-1?'win':'')).join('')+'</div>')
 }
-
