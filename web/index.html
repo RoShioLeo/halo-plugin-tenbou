@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff"><title>点棒 · Tenbou</title>
-<link rel="icon" href="tenbou.svg"><link rel="stylesheet" href="design-tokens.css"><link rel="stylesheet" href="style.css">
+<link rel="icon" href="tenbou.svg"><link rel="stylesheet" href="design-tokens.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="desk.css"><link rel="stylesheet" href="lookup.css">
 <script src="appearance.js"></script></head>
 <body>
 <a class="skip-link" href="#content">跳到工具</a>
@@ -13,6 +13,7 @@
       <span>主站</span>
     </a>
     <div class="site-tools">
+      <button class="guide" data-act="reference">速查表</button>
       <button class="guide" data-act="help">使用说明</button>
       <div class="appearance">
         <button id="appearanceToggle" type="button" class="appearance-toggle" aria-label="外观模式：跟随系统，点击切换为浅色" title="外观：跟随系统">
@@ -24,13 +25,15 @@
     </div>
   </header>
   <main id="content">
-    <div class="brand"><img src="tenbou.svg" width="52" height="52" alt=""><div><p class="eyebrow">TENBOU</p><h1>点棒</h1></div></div>
-    <nav id="tabs" aria-label="功能"></nav>
+    <div class="brand"><img src="tenbou.svg" width="52" height="52" alt=""><div><p class="eyebrow">TENBOU</p><h1>点棒</h1></div><div class="actions desk-tools"></div></div>
     <div id="panel"></div>
   </main>
   <footer><span>Tenbou &nbsp;·&nbsp; LemonSlice &nbsp;·&nbsp; 本地原型</span><button data-act="credits">资料与许可</button></footer>
 </div>
+<dialog id="desk" aria-labelledby="desk-title"></dialog>
+<dialog id="lookup" aria-label="速查表"></dialog>
 <dialog id="modal"></dialog><div id="toast" role="status" hidden></div>
 <script src="vendor/majiang.js"></script><script src="score.js"></script><script src="photo-detail.js"></script><script src="scan.js"></script><script src="match.js"></script><script src="app.js"></script>
-<script src="quick.js"></script><script src="table.js"></script><script src="round-ui.js"></script><script src="review.js"></script><script src="controls.js"></script>
+<script src="quick.js"></script><script src="table.js"></script><script src="round-ui.js"></script><script src="review.js"></script><script src="desk.js"></script>
+<script src="examples.js"></script><script src="lookup.js"></script><script src="controls.js"></script>
 </body></html>

@@ -36,7 +36,7 @@ try{
     await resize(390,844);
     await cmd('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/tools/tenbou/`});
     await until("location.protocol==='http:' && !!document.querySelector('.players') && loginRequired");
-    await click('claim:1','camera');await uploadHand();
+    await click('claim:1','method:tiles','camera');await uploadHand();
     await until("!!document.querySelector('[data-act=detect]')");
     assert.ok(!await run("document.querySelector('[data-act=aiScan]')!==null"));
     assert.equal(request,undefined);

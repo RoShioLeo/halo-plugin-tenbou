@@ -15,18 +15,19 @@ java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 21 }
 test { useJUnitPlatform() }
 tasks.register('testWeb', Exec) {
-    commandLine 'node', '--test', 'match.test.mjs', 'tests/scoring.test.mjs', 'tests/sanma.test.mjs'
+    commandLine 'node', '--test', 'match.test.mjs', 'tests/scoring.test.mjs', 'tests/sanma.test.mjs', 'tests/examples.test.mjs'
 }
 check.dependsOn testWeb
 processResources {
     inputs.property('toolVersion', project.version.toString())
+    inputs.property('toolBuild', buildNumber)
     from('web/tenbou.svg') { rename { 'logo.svg' } }
     from('web') {
         into 'web'
         filteringCharset = 'UTF-8'
         filesMatching('index.html') {
             filter { line -> line.replace('<head>', '<head><base href="/tools/tenbou/">')
-                .replace('本地原型', 'v' + project.version) }
+                .replace('本地原型', 'v' + project.version + ' build ' + project.buildNumber) }
         }
     }
 }

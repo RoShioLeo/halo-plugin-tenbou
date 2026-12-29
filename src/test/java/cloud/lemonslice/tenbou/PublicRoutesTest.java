@@ -19,7 +19,7 @@ class PublicRoutesTest {
     }
 
     @Test void limitsAssetsToToolFiles() {
-        for (String asset : new String[]{"style.css","app.js","tenbou.svg","tiles/m1.svg","vendor/majiang.js"}) {
+        for (String asset : new String[]{"style.css","app.js","desk.css","desk.js","lookup.css","lookup.js","examples.js","tenbou.svg","tiles/m1.svg","vendor/majiang.js"}) {
             client.get().uri("/tools/tenbou/"+asset).exchange().expectStatus().isOk()
                 .expectHeader().valueEquals("X-Content-Type-Options","nosniff");
         }

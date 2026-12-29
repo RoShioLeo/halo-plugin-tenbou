@@ -1,0 +1,148 @@
+.brand .desk-tools{margin-left:auto;gap:10px}
+.desk-tools i{height:18px;width:1px;background:var(--line);margin:0 5px}
+.desk-tools .text{font-size:14px;color:var(--green)}
+#panel{margin-top:0}
+#panel .match-head{border-top:1px solid var(--line);padding-top:20px}
+#panel .players button{min-height:44px}#panel .players strong{font-size:32px}
+#desk{width:min(1030px,calc(100vw - 32px));max-width:100vw;height:min(716px,calc(100dvh - 48px));max-height:96dvh;overflow:hidden}
+#desk[open]{display:flex;flex-direction:column}
+#desk>header{flex:none;min-height:64px;padding:8px 14px 8px 22px}
+#desk-title{display:flex;align-items:center;gap:10px;min-width:0}
+#desk-title small{margin:0;white-space:nowrap}
+#desk .desk-who{font-size:18px;font-weight:600;gap:9px}
+#desk .desk-who span{max-width:12em;overflow:hidden;text-overflow:ellipsis}
+#desk .wind{width:24px;justify-content:center;font-size:14px}
+#desk header .icon{min-height:44px;min-width:44px}
+#desk .ref-open{font-size:14px;color:var(--green)}
+#desk .desk-body{display:flex;flex-direction:column;gap:18px;padding:18px 22px 22px;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+#desk .desk-payers{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+#desk .desk-payers button{border-radius:10px;background:var(--surface);min-height:50px;font-size:16px;padding:4px 10px;gap:6px;border:1px solid transparent;min-width:0}
+#desk .desk-payers small{margin-left:0;color:inherit;font-size:14px}
+#desk .desk-payers span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#desk .desk-payers button[aria-pressed=true]{background:var(--tint);border-color:var(--green);color:var(--green);font-weight:600}
+#desk .desk-payers button:hover{border-color:var(--green);color:var(--green)}
+#desk .desk-score{flex:1;min-height:0;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:24px}
+#desk .desk-score>.entry,#desk .desk-score>.result{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable}
+#desk .desk-score>.entry{padding-right:3px}
+#desk .desk-score>.result{padding-left:24px}
+#desk .desk-method{margin-bottom:16px}
+#desk .desk-method button{min-height:37px;font-size:14px;padding:0 22px}
+#desk .desk-method .seg{width:100%}
+#desk .desk-method button{flex:1}
+#desk .desk-score h3{margin:12px 0 8px}
+#desk .numbers{margin:8px 0 18px}
+#desk .fu-head{margin:0 0 6px}
+#desk .numbers button{font-size:17px;min-height:54px}
+#desk .desk-score .total{display:flex;flex-direction:column;justify-content:center;height:106px;margin-bottom:10px}
+#desk .result-line strong{font-size:31px}
+#desk .desk-score .transfer{padding:0;border-bottom:1px solid var(--line);min-height:46px}
+#desk .desk-score .transfer-head{min-height:35px}
+#desk .desk-score .transfer .wind:not(.east){color:var(--dim)}
+#desk .desk-score .wide{min-height:50px;font-size:16px;margin-top:18px}
+#desk .desk-score .hand-options{margin-bottom:14px}
+#desk .desk-score .details h3{margin-top:18px}
+#desk .desk-body.desk-special{padding-top:21px}
+#desk .desk-special .layout{grid-template-columns:minmax(0,1.4fr) minmax(312px,1fr)}
+#desk .desk-special .match-head{margin-bottom:16px}
+#desk .desk-special .transfer{min-height:52px}
+#desk .method-tiles .desk-method{margin-bottom:8px}
+#desk .method-tiles .head{margin-bottom:4px}
+#desk .method-tiles .palette{gap:7px;margin-top:12px}
+#desk .method-tiles .tools{padding-top:10px}
+#desk .method-tiles .under{margin-bottom:4px}
+#desk .method-tiles .rack{padding-block:5px}
+#desk .method-tiles .rack:has(.meld){padding-bottom:22px}
+#desk .method-tiles .tile-row .tile{max-height:clamp(44px,8.4vh,63px);aspect-ratio:auto;width:100%;height:8.4vh}
+#desk .method-tiles .entry{container-type: inline-size}
+@container(max-width:535px){#desk .method-tiles .tools .seg button{padding-inline:9px}}
+#desk .desk-solo{min-height:50px}
+#desk .role-grid{gap:6px}
+#desk .entry:has(.role-top) .desk-method{position:sticky;top:0;background:var(--paper);z-index:2}
+#desk .result .empty{min-height:54px}
+#desk .result .payment{font-size:13px}
+@media(max-width:930px){
+ #desk .desk-score,#desk .desk-special .layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(283px,1fr);gap:17px}
+ #desk .desk-body{padding-inline:16px}
+ #desk .desk-score>.result,#desk .desk-special .result{border-left:1px solid var(--line);border-top:0;padding-left:15px;padding-top:0}
+ #desk .desk-method button{padding-inline:8px}
+ #desk .method-tiles .tools{flex-wrap:wrap}
+ #desk .method-tiles .tile-row{gap:4px;grid-template-columns:16px repeat(10,minmax(0,1fr))}
+ #desk .method-tiles .tile-row .tile{height:auto;aspect-ratio:3/4;max-height:68px}
+ #desk .transfer{font-size:13px}
+ #desk .desk-score .transfer-name{gap:5px}
+ #desk .desk-score .numbers button{min-height:46px}
+ #desk .desk-score .numbers{gap:5px}
+ #desk .desk-payers button{font-size:14px;padding-inline:4px;gap:4px}
+ #desk .desk-score .hand-options{gap:2px}
+ #desk .desk-score .hand-options button{font-size:12px}
+}
+@media(max-height:740px) and (min-width:741px){
+ #desk{height:96dvh}
+ #desk>header{min-height:52px;padding-block:4px}
+ #desk .desk-body{padding-block:12px;gap:12px}
+ #desk .desk-payers button{min-height:44px}
+ #desk .desk-score .transfer{min-height:39px}
+ #desk .desk-score .total{height:87px}
+ #desk .desk-score .wide{margin-top:10px;min-height:45px}
+ #desk .method-tiles .tile-row .tile{min-height:36px;height:clamp(36px,calc((96dvh - 416px)/4),57px)}
+ #desk .method-tiles .tools{padding-top:4px}
+ #desk .method-tiles .palette{margin-top:7px;gap:5px}
+}
+@media(max-width:740px){
+ .brand{flex-wrap:wrap;gap:8px}
+ .brand .desk-tools{gap:6px}
+ .brand .desk-tools i{display:none}
+ .brand .desk-tools button{font-size:13px;padding-inline:6px}
+ .brand .desk-tools .text{color:var(--green)}
+ #desk{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+ #desk>header{padding:5px 4px 5px 12px;min-height:56px}
+ #desk .desk-body{padding:12px 14px;gap:12px}
+ #desk-title{display:block;max-width:60%}
+ #desk-title small{font-size:12px}
+ #desk .desk-who{font-size:16px;display:flex;min-height:31px;max-width:100%}
+ #desk .desk-who span{max-width:40vw}
+ #desk .desk-score,#desk .desk-special .layout{display:flex;flex-direction:column;gap:14px;min-height:auto}
+ #desk .desk-score>.entry,#desk .desk-score>.result{overflow:visible;scrollbar-gutter:auto;padding:0}
+ #desk .desk-score>.result,#desk .desk-special .result{border:0;padding:0}
+ #desk .desk-payers{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #desk .desk-payers button{min-height:44px}
+ #desk .desk-score .wide{margin-top:12px}
+ #desk .desk-score .transfer{min-height:37px}
+ #desk .desk-score .total{height:82px;padding-block:6px}
+ #desk .role-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #desk .desk-score .numbers{margin-block:4px 9px}
+ #desk .desk-score h3{margin:6px 0}
+ #desk .desk-method{margin-bottom:6px}
+ #desk .desk-score .numbers button{min-height:42px}
+ #desk .method-tiles .tile-row .tile{min-height:37px;max-height:63px}
+ #desk .method-tiles .tools{gap:4px}
+}
+@media(max-width:425px){
+ main .brand .desk-tools .ico{display:none}
+ #panel .match-title{gap:2px}
+ #panel .match-head .soft{padding-inline:7px}
+ .desk-tools .text{padding-inline:2px}
+}
+@media(max-width:355px){
+ main .brand .desk-tools{width:100%;justify-content:space-between}
+ #panel .match-head{flex-wrap:wrap}
+}
+#desk:has(.desk-special){height:min(598px,94dvh)}
+#desk .desk-score .total .payment:empty{display:none}
+#desk .desk-who:focus:not(:focus-visible){outline:0}
+#desk .entry .hand-options{min-width:0}
+#desk .desk-score .result .wide{border-radius:10px}
+
+@media(min-width:741px) and (min-height:741px){
+ #desk .desk-body.method-tiles .tile-row .tile{max-height:clamp(42px,calc((100dvh - 530px)/4),61px)}
+ #desk .method-tiles .rack:has(.meld)~.palette .tile-row .tile{max-height:56px}
+}
+@media(max-width:740px){
+ #desk:has(.desk-special){height:100dvh}
+ #desk .desk-score .total{height:75px;margin-bottom:6px}
+ #desk .method-direct .numbers{margin:2px 0 4px}
+ #desk .desk-score .transfer-head{min-height:30px}
+ #desk .desk-score .transfer:not(.transfer-head){min-height:34px}
+ #desk .desk-score .result .wide{min-height:46px;margin-top:10px}
+ #desk .desk-score .result{padding-bottom:env(safe-area-inset-bottom,0)}
+}

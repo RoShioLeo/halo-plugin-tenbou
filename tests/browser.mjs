@@ -49,7 +49,7 @@ export async function browser(test){
       await cmd('Page.navigate',{url:new URL('../Tenbou.html',import.meta.url).href});
       for(let i=0;i<100;i++){
         await wait(40);
-        if(await run("!!document.querySelector('#tabs button')"))return
+        if(await run("!!document.querySelector('#panel .players, #panel .ranking')"))return
       }
       throw Error('Prototype failed to load: '+errors.join())
     };

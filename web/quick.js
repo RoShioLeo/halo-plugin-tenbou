@@ -105,29 +105,6 @@ function quickInputs(){
   const fuContent=full?'<p class="sub">满贯及以上无需输入符数</p>':fixed?
     '<p class="auto-fu">'+(fixed===25?'七对子':p.self?'平和自摸':'平和荣和')+' · '+fixed+' 符</p>':
     grid('fu',byRole?[30,40,50,60,70,80,90,100,110]:[20,25,30,40,50,60,70,80,90,100,110],byRole?qState.fu:fu);
-  return `<div class="row head"><h2>番数</h2>${segmented('inputMode',[[0,'直接选番'],[1,'选役种']],+byRole)}</div>
-    ${byRole?roleInputs(total):grid('han',Array.from({length:13},(_,i)=>i+1),han)}
-    <div class="row fu-head"><h2>符数</h2>${btn('fuGuide',icon('info')+'怎么算符','text')}</div>${fuContent}`
+  return `${byRole?roleInputs(total):'<h3>番数</h3>'+grid('han',Array.from({length:13},(_,i)=>i+1),han)}
+    <div class="row fu-head"><h3>符数</h3>${btn('fuGuide',icon('info')+'怎么算符','text')}</div>${fuContent}`
 }
-function fuGuide(){
-  const row=(name,text)=>'<div class="line"><span>'+name+'</span><b>'+text+'</b></div>';
-  const rows=[['明刻',2,4],['暗刻',4,8],['明杠',8,16],['暗杠',16,32]];
-  popup('怎么算符',`<div class="fu-guide">
-    <p class="formula">从 20 符起算，加完后向上取整到十位。</p>
-    <h3>先看特殊牌型</h3>
-    ${row('七对子','固定 25 符')+row('平和自摸','20 符')+row('平和荣和','30 符')+row('副露荣和，只有底符','30 符')}
-    <h3>和牌方式和听牌</h3>
-    ${row('门清荣和','+10 符')+row('自摸（平和除外）','+2 符')+row('边张、嵌张或单骑','+2 符')+row('两面或双碰','+0 符')}
-    <h3>雀头</h3>
-    ${row('白、发、中、场风或自风','+2 符')+row('场风和自风相同的风牌','+4 符')}
-    <h3>刻子和杠子</h3>
-    <table><thead><tr><th>面子</th><th>二至八</th><th>一、九和字牌</th></tr></thead><tbody>${rows.map(([name,a,b])=>`<tr><td>${name}</td><td>+${a}</td><td>+${b}</td></tr>`).join('')}</tbody></table>
-    <p class="sub">顺子不加符。荣和凑成的刻子按明刻算，暗杠仍算门清。</p>
-    <h3>举个例子</h3>
-    <p>立直后荣和，有一组五万暗刻，手里的四筒和六筒等五筒，其余为顺子和普通雀头。</p>
-    <p class="formula">底符 20 ＋ 荣和 10 ＋ 暗刻 4 ＋ 嵌张 2<br>共 36 符，按 <b>40 符</b> 结算。</p>
-  </div>`,btn('close','知道了','primary'))
-}
-document.addEventListener('toggle',e=>{
-  if(e.target.dataset?.fold)qState[e.target.dataset.fold]=e.target.open
-},true);

@@ -43,7 +43,7 @@ function chiChoices(t){
   return result;
 }
 function basic(han,fu){
-  return han>=13?8000:han>=11?6000:han>=8?4000:han>=6?3000:Math.min(2000,fu*2**(han+2));
+  return han>=13?8000:han>=11?6000:han>=8?4000:han>=6?3000:han>=5?2000:Math.min(2000,fu*2**(han+2));
 }
 function quickScore(h,f,p,yakuman=0){
   if(h<5&&((f===20&&(!p.self||h<2))||(f===25&&h<(p.self?3:2))))return {error:'这组符番不成立，请调整符数或和牌方式'};

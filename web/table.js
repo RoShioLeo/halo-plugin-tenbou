@@ -1,6 +1,6 @@
 'use strict';
 function ledger(){
-  return `${table.finished?rankings():`<div class="row head match-head">${roundHeading()}<div class="actions">${btn('players',icon('edit')+'玩家','soft')+btn('newTable','新对局','soft')}</div></div>
+  return `${table.finished?rankings():`<div class="row head match-head">${roundHeading()}<div class="actions">${btn('multi','一炮多响','soft')+btn('draw','流局','soft')}</div></div>
   <div class="players${three()?' three':''}">${table.names.map((name,id)=>{
     const i=seatOf(id),paid=table.pool.includes(id);
     return `<div><div class="row"><b class="wind${i===0?' east':''}">${seats[i]}</b><span>${esc(name)}</span></div><strong>${num(table.scores[id])}</strong>
@@ -64,90 +64,8 @@ function declare(id){
   logAction(table.names[id]+' 立直','−1,000',{type:'riichi',player:table.names[id],amount:1000});
   table.scores[id]-=1000;table.pool.push(id);p.sticks=stickCount(table);special=null;persist()
 }
-function tableSettings(){
-  // The hand starts with the table counter. Keep any manual correction until confirmation.
-  return {...p,wind:roundWind(),sticks:stickCount(table)};
-}
-function resetScoring(seat=1){
-  p={...defaults(),seat};
-  hand=fresh([]);demo=false;mode='hand';historyStack=[];chiPicks=[];
-  clearYaku();qState.open=false;qState.fu=40;han=3;fu=40
-}
-function claim(seat){
-  // Returning to the same player keeps unfinished input. Never reuse another player's tiles.
-  if(p.seat!==seat||demo)resetScoring(seat);
-  p=tableSettings();
-  if(table.pool.includes(idAt(seat))){
-    if(!isOpen()&&!p.riichi)p.riichi=1;
-    if(!qState.open&&!canRiichi()&&![...qState.chosen].some(y=>y in limits))qState.chosen.add('立直')
-  }
-  mode='hand';chiPicks=[];page=0
-}
-function settlement(){
-  const params=tableSettings();
-  const payer=modal.querySelector('input[name="payer"]:checked');
-  if(!p.self&&payer&&playerSeats().includes(+payer.value)&&+payer.value!==p.seat)params.from=+payer.value;
-  const r=page===0?score(hand,params):selectedScore(params);
-  return {params,r}
-}
-function settlementRow(w,i){
-  const name=esc(table.names[idAt(i)]);
-  const radio=p.self?'':`<input type="radio" name="payer" value="${i}" aria-label="${w}家 ${name} 放铳">`;
-  const tag=p.self?'div':'label';
-  return `<${tag} class="transfer" data-seat="${i}">
-    <span class="transfer-name">${radio}<b>${w}</b><span title="${name}">${name}</span></span>
-    <span class="delta">—</span><strong>—</strong>
-  </${tag}>`
-}
-function refreshSettlement(){
-  const {params,r}=settlement();
-  const ready=!r.error&&(p.self||params.from!=null);
-  $('#confirmScore').disabled=!ready;
-  if(r.error)return;
-  $('#winnerGain').textContent=diff(r.fenpei[p.seat]);
-  $('#winnerTotal').textContent='结算后 '+num(table.scores[idAt(p.seat)]+r.fenpei[p.seat]);
-  modal.querySelectorAll('.transfer[data-seat]').forEach(row=>{
-    const i=+row.dataset.seat,delta=r.fenpei[i];
-    const cell=row.querySelector('.delta');
-    cell.textContent=ready?diff(delta):'—';
-    cell.classList.toggle('minus',ready&&delta<0);
-    row.querySelector('strong').textContent=ready?num(table.scores[idAt(i)]+delta):'—'
-  })
-}
-function record(){
-  const params=tableSettings();
-  const r=page===0?score(hand,params):selectedScore(params);
-  if(r.error)throw Error('按当前对局无法和牌，请检查场风和役种');
-  const changed=p.wind!==params.wind||p.sticks!==params.sticks;
-  const name=esc(table.names[idAt(p.seat)]);
-  popup('记入对局',`<section class="settlement">
-    <div class="round-info">${roundName()} · ${params.counter} 本场${params.counter?'（+'+num(params.counter*(players()-1)*100)+'）':''} · 供托 ${params.sticks} 根</div>
-    <div class="winner-summary">
-      <div class="winner-name"><b>${seats[p.seat]}</b><strong title="${name}">${name}</strong><span>${p.self?'自摸':'荣和'}</span></div>
-      <strong id="winnerGain"></strong>
-      <span>${scoreLabel(r)}</span><span id="winnerTotal"></span>
-    </div>
-    <div id="changes" ${p.self?'':'role="radiogroup" aria-label="选择放铳方"'}>
-      <div class="transfer transfer-head"><span>${p.self?'支付方':'选择放铳方'}</span><span>收支</span><span>结算后</span></div>
-      ${playerSeats().filter(i=>i!==p.seat).map(i=>settlementRow(seats[i],i)).join('')}
-    </div>
-    ${changed?'<p class="sub">按当前对局的场风和供托结算。</p>':''}
-  </section>`,btn('close','取消','soft')+btn('confirm','确认记分','primary','id="confirmScore" disabled'));
-  $('#changes').onchange=refreshSettlement;
-  refreshSettlement()
-}
-function confirmScore(){
-  const {params,r}=settlement();
-  if(!params.self&&params.from==null)throw Error('请选择放铳方');
-  if(r.error)throw Error(r.error);
-  const player=table.names[idAt(p.seat)],payer=p.self?null:table.names[idAt(params.from)];
-  const gain=r.fenpei[p.seat];
-  logAction(player+(p.self?' 自摸':' 荣和 · '+payer+' 放铳'),diff(gain),
-    {type:p.self?'tsumo':'ron',player,payer,amount:gain-params.sticks*1000,counter:params.counter});
-  finishHand(nextRound(table,{type:p.self?'tsumo':'ron',change:playerSeats().map(i=>r.fenpei[i]),repeat:p.seat===0,counter:params.counter}))
-}
 function finishHand(next){
-  Object.assign(table,next);special=null;persist();if(modal.open)closeModal();resetScoring();page=2
+  Object.assign(table,next);resetDesk();persist()
 }
 function playerSetup(reset){
   const config=reset?`<div class="match-config">
@@ -165,11 +83,11 @@ function saveNames(reset){
     const points=$('#startPoints');
     if(!points.reportValidity())return;
     const format=$('.match-config [data-act^="format:"][aria-pressed=true]').dataset.act.split(':')[1];
-    table=initialTable(format,+points.value,size);special=null;resetScoring();page=2
+    table=initialTable(format,+points.value,size);resetDesk()
   }
   table.names=names;persist();closeModal()
 }
 function revert(){
   const item=table.log.pop();if(!item)return;
-  Object.assign(table,{carry:0,finished:false},item.before);special=null;resetScoring();persist()
+  Object.assign(table,{carry:0,finished:false},item.before);resetDesk();persist()
 }

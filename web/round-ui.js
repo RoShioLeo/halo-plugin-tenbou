@@ -64,7 +64,7 @@ function specialPage(){
   const empty=type==='nagashi'?'选择达成玩家':payer===null?'选择放铳方':'至少录入两家荣和';
   return `<div class="layout special"><section class="entry">
     <div class="row head match-head">${roundHeading()}${btn('resetSpecial',icon('undo')+'重置','text')}</div>
-    ${segmented('special',[...Object.entries(drawNames),['multi','一炮多响']],type)}
+    ${type==='multi'?'':segmented('special',Object.entries(drawNames),type)}
     ${form}</section><section class="result">
     <div class="row head"><h2>${family()}收支</h2><small>${follow}</small></div>
     ${next?`<div class="transfer transfer-head"><span>玩家</span><span>增减</span><span>结算后</span></div>${preview}`:`<div class="empty sub">${empty}</div>`}
@@ -91,11 +91,11 @@ function openRonHand(id){
   hand=saved?.tiles?structuredClone(saved.tiles):fresh([]);
   p={...defaults(),...saved?.flags,seat:seatOf(id),from:seatOf(special.payer),counter:0,sticks:0};
   if(!saved?.tiles&&table.pool.includes(id))p.riichi=1;
-  mode='hand';historyStack=[];chiPicks=[];demo=false;page=0
+  mode='hand';historyStack=[];chiPicks=[];demo=false
 }
 function closeRonHand(){
   ({hand,p,historyStack,chiPicks,mode,demo}=ronSession.previous);
-  ronSession=null;page=3
+  ronSession=null
 }
 function ronHandScore(){
   const win=ronSession.win;
@@ -116,7 +116,7 @@ function saveWinner(item){
 function ronHandHeader(){
   const name=esc(table.names[ronSession.id]);
   const win=ronSession.win;
-  return `<div class="ron-header">${btn('tab:3',icon('next')+'一炮多响','text')}
+  return `<div class="ron-header">${btn('backToMulti',icon('next')+'一炮多响','text')}
     <strong>${name} 荣和</strong>${win?'<span>和牌 '+tileFace(win)+'</span>':''}</div>`
 }
 // Each winner enters only their own ron value. Sticks and counters are applied once at settlement.
@@ -125,7 +125,7 @@ function ronEdit(id){
   const grid=(kind,values,current)=>`<div class="numbers">${values.map(n=>btn(kind+':'+n,n===13?'13+':n,'',`aria-pressed="${current===n}"`)).join('')}</div>`;
   popup(esc(table.names[id])+' 荣和',`<div id="ronInput" data-player="${id}">
     <h3>番数</h3>${grid('ronHan',Array.from({length:13},(_,i)=>i+1),h?.han)}
-    <div id="ronFu"><h3>符数</h3>${grid('ronFu',[25,30,40,50,60,70,80,90,100,110],h?.fu??30)}</div>
+    <div id="ronFu"><div class="row"><h3>符数</h3>${btn('fuGuide',icon('info')+'怎么算符','text')}</div>${grid('ronFu',[25,30,40,50,60,70,80,90,100,110],h?.fu??30)}</div>
     <div class="row"><span class="sub">基本得点</span><b id="ronValue"></b></div>
     </div>`,btn('close','取消','soft')+btn('saveRon','保存','primary','id="saveRon"'));
   ronValue()

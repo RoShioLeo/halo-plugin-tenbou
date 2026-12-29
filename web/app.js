@@ -46,7 +46,7 @@ function closeModal(){modal.close()}
 let timer;
 function say(s){
   const el=$('#toast');el.textContent=s;el.hidden=false;
-  if(modal.open)modal.appendChild(el);else document.body.appendChild(el);
+  (modal.open?modal:desk.open?desk:document.body).appendChild(el);
   clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,2400)
 }
 modal.addEventListener('close',()=>{const el=$('#toast');if(el){el.hidden=true;document.body.appendChild(el)}});
@@ -73,20 +73,14 @@ const example='234406m345p2278s6s';
 const sampleCode=()=>three()?'234406p345s2278s6s':example;
 const fresh=a=>({a,sets:[],dora:[],ura:[]});
 const defaults=()=>({seat:1,wind:roundWind(),size:players(),self:false,riichi:0,ippatsu:false,kong:false,last:false,counter:table.counter,sticks:stickCount(table)});
-const tabs=[
-  {id:2,get title(){return family()+'记分'},icon:'table'},
-  {id:0,title:'手牌算分',icon:'hand'},
-  {id:1,title:'快速算分',icon:'calc'},
-  {id:3,title:'特殊结算',icon:'tune'}
-];
-let hand=fresh([]),p=defaults(),mode='hand',page=2,han=3,fu=40,historyStack=[],demo=false;
+let hand=fresh([]),p=defaults(),mode='hand',han=0,fu=0,historyStack=[],demo=false;
 const count=()=>hand.a.length+hand.sets.length*3;
 const extraTiles=()=>hand.sets.filter(m=>m.list.length===4).length;
 const isOpen=()=>hand.sets.some(m=>m.type!=='closed');
 function backup(){chiPicks=[];historyStack.push(structuredClone({hand,p,demo}));if(historyStack.length>60)historyStack.shift();demo=false}
 function loadHand(a,sample=false){
   validateHand(fresh(a));backup();hand=fresh(a);
-  p={...p,riichi:sample||table.pool.includes(idAt(p.seat))?1:0,ippatsu:false,kong:false,last:false};
+  p={...p,riichi:sample||hasDeposit()?1:0,ippatsu:false,kong:false,last:false};
   demo=sample;mode='hand';render()
 }
 function validateHand(h){
@@ -171,36 +165,22 @@ function rack(){
 }
 function conditions(){
   const toggle=(key,title,active,disabled=false)=>btn(key,title,'toggle',`aria-pressed="${!!active}" ${disabled?'disabled':''}`);
-  return `${ronSession?'':`<div class="setup">${segmented('win',[['ron','荣和'],['tsumo','自摸']],p.self?'tsumo':'ron')}
-    ${btn('settings',icon('tune')+'条件','soft')}</div>`}
-    ${page===0?`<div class="hand-options" role="group" aria-label="和牌役种">
+  return `<div class="hand-options" role="group" aria-label="和牌役种">
       ${toggle('riichi','立直',p.riichi===1,isOpen())}
       ${toggle('double','两立直',p.riichi===2,isOpen())}
       ${toggle('ippatsu','一发',p.ippatsu,!p.riichi)}
       ${toggle('last',p.self?'海底摸月':'河底捞鱼',p.last)}
       ${toggle('kong',p.self?'岭上开花':'抢杠',p.kong,p.self&&!extraTiles())}
-    </div>`:''}`
+    </div>`
 }
-function calculator(){
-  const r=ronSession?ronHandScore():page===1?selectedScore(p):score(hand,p);
-  const scoreTitle=ronSession?`<h2>基本得点</h2><span class="sub">${seats[p.wind]}场 · ${seats[p.seat]}家</span>`:
-    `<h2>${esc(table.names[idAt(p.seat)])} 和牌</h2>${btn('settings',seats[p.wind]+'场 · '+seats[p.seat]+'家'+(p.counter?' · '+p.counter+' 本场':'')+(p.sticks?' · '+p.sticks+' 供托':'')+icon('down'),'text')}`;
-  return `${ronSession?ronHandHeader():''}<div class="layout${page===1?' quick':''}"><section class="entry">
-  ${page===0?`<div class="row head"><h2>手牌 <small>${count()+extraTiles()} / ${14+extraTiles()}</small></h2><div class="actions">${btn('code',icon('code')+'牌码','soft')+btn('camera',icon('camera')+'拍照识别','soft mint')}</div></div>
+function tileEntry(){
+  return `<div class="row head"><h2>手牌 <small>${count()+extraTiles()} / ${14+extraTiles()}</small></h2><div class="actions">${btn('code',icon('code')+'牌码','soft')+btn('camera',icon('camera')+'拍照识别','soft mint')}</div></div>
   ${rack()}
   <div class="row under"><div class="actions">${mode==='chi'?chiProgress():btn('example',demo?'示例牌型':'载入示例','text') + (hand.a.length?btn('pickWin','选和牌','text'):'')}</div><div class="actions">${icoBtn('undo','undo','撤销',!historyStack.length&&!chiPicks.length)+icoBtn('clear','trash','清空手牌')}</div></div>
   <div class="row tools">${segmented('mode',[['hand','手牌'],['chi','吃'],['pon','碰'],['kan','明杠'],['closed','暗杠']].filter(([key])=>!three()||key!=='chi'),mode)}
   ${three()?kitaInput():''}
   ${btn('doras','宝牌指示牌'+(hand.dora.length+hand.ura.length?' · '+(hand.dora.length+hand.ura.length):'')+icon('next'),'text')}</div>
-  <div class="palette">${paletteView()}</div>`:quickInputs()}
-  </section>
-  <section class="result"><div class="row head score-head">${scoreTitle}</div>
-  <div aria-live="polite" class="total">${resultTop(r)}</div>
-  ${conditions()}
-  ${breakdown(r)}
-  ${ronSession?btn('saveRonHand',icon('check')+'保存并返回','primary wide',r.error?'disabled':''):
-    table.finished?btn('tab:2','查看排名','soft wide'):btn('record',icon('book')+'记入对局','primary wide',r.error?'disabled':'')}
-  </section></div>`
+  <div class="palette">${paletteView()}</div>`
 }
 function limitName(r){
   if(r.damanguan)return r.damanguan>1?r.damanguan+' 倍役满':'役满';
@@ -208,7 +188,7 @@ function limitName(r){
 }
 function scoreLabel(r){
   if(r.damanguan)return limitName(r);
-  return r.fanshu+' 番'+(r.fu&&!(page===1&&r.fanshu>=5)?' '+r.fu+' 符':'')
+  return r.fanshu+' 番'+(r.fu&&(usingTiles()||r.fanshu<5)? ' '+r.fu+' 符':'')
 }
 function resultTop(r){
   if(r.error)return `<div class="empty">${icon('hand')}<span>${r.error}</span></div>`;
@@ -220,14 +200,10 @@ function resultTop(r){
 function breakdown(r){
   if(r.error)return '';
   const line=(text,num)=>`<div class="line"><span>${text}</span><span>${num}</span></div>`;
-  if(page===1)return p.self?'<h3>'+family()+'收支</h3>'+playerSeats().map(i=>line(seats[i]+'家',diff(r.fenpei[i]))).join(''):'';
+  if(!usingTiles())return p.self?'<h3>'+family()+'收支</h3>'+r.fenpei.map((delta,i)=>line(seats[i]+'家',diff(delta))).join(''):'';
   const parts=fuParts(r,p);
   return `<div class="details"><h3>役种</h3>${r.hupai.map(y=>line(yakuName(y.name),typeof y.fanshu==='number'?y.fanshu+' 番':y.fanshu==='**'?'双倍役满':'役满')).join('')}
   ${parts.length?`<details><summary>符数明细 <span>${r.fu} 符 ${icon('down')}</span></summary>${parts.map(([n,v])=>line(n,v+' 符')).join('')}${btn('fuGuide',icon('info')+'怎么算符','text')}</details>`:''}</div>`
-}
-function render(){
-  $('#tabs').innerHTML=tabs.map(t=>btn('tab:'+t.id,icon(t.icon)+t.title,'','aria-pressed="'+(t.id===(ronSession?3:page))+'"')).join('');
-  $('#panel').innerHTML=page===2?ledger():page===3?specialPage():calculator()
 }
 function settings(){
   const field=(name,data)=>'<label>'+name+data+'</label>';

@@ -53,6 +53,8 @@ test('无役、超张、重复赤五与不成立的符番',()=>{
 test('满贯至役满，含庄闲与自摸取整',()=>{
   for(const [h,child,dealer] of [[5,8000,12000],[6,12000,18000],[8,16000,24000],[11,24000,36000],[13,32000,48000]]){
     for(const self of [true,false]){
+      assert.equal(quickScore(h,0,{...base,self}).defen,child);
+      assert.equal(quickScore(h,0,{...base,self,seat:0,from:1}).defen,dealer);
       assert.equal(quickScore(h,30,{...base,self}).defen,child);
       assert.equal(quickScore(h,30,{...base,self,seat:0,from:1}).defen,dealer)
     }
